@@ -1,0 +1,6 @@
+.buildResult/
+*.wgt
+*.p12
+.env
+*.pem
+*.key

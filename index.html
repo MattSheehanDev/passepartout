@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Passepartout</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body tabindex="0">
+  <div id="column">
+    <div id="frame" class="swap">
+      <img id="back" alt="">
+      <img id="front" alt="">
+    </div>
+    <div id="label">
+      <p id="artist"></p>
+      <p id="title"></p>
+      <p id="meta"></p>
+      <p id="mark"></p>
+      <p id="credit">The Metropolitan Museum of Art</p>
+    </div>
+  </div>
+  <div id="shelf">
+    <p id="shelfLabel">Favorites</p>
+    <div id="picks"></div>
+  </div>
+  <p id="status">The Met</p>
+  <div id="help">
+    <p class="kicker">Buttons</p>
+    <div id="helpList">
+      <p><span>Left</span> Previous work</p>
+      <p><span>Up</span> Show or hide these controls</p>
+      <p><span>Right</span> Next work</p>
+      <p><span>Down</span> Save or remove a favorite</p>
+      <p><span>Arrows, filled</span> Move around the picture</p>
+      <p><span>Enter</span> Hide or show the label</p>
+      <p><span>Play and pause</span> Hold this work</p>
+      <p><span>Channel up</span> Fill the screen</p>
+      <p><span>Channel down</span> Show the mat</p>
+      <p><span>Red</span> Switch fill and mat</p>
+      <p><span>Green</span> Save or remove a favorite, same as down</p>
+      <p><span>Yellow</span> Open favorites</p>
+      <p><span>Back</span> Return to the rotation</p>
+    </div>
+    <p id="helpNote">With the screen filled, the arrows move around the picture. Channel down brings the mat back. In favorites, left and right move through saved works when the mat is showing. Enter keeps that work on screen. Back returns to the rotation.</p>
+    <p id="helpClose">Up, Enter, or Back closes this</p>
+  </div>
+  <div id="veil"></div>
+  <script src="$WEBAPIS/webapis/webapis.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>
