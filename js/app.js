@@ -1,7 +1,7 @@
 (function () {
   var DWELL = 3 * 60 * 1000;
   var PAGE = 500;
-  var SEARCH = "https://collectionapi.metmuseum.org/public/collection/v1.1/search?hasImages=true&isHighlight=true";
+  var API = "https://collectionapi.metmuseum.org/public/collection/v1.1/search?";
   var OBJECT = "https://collectionapi.metmuseum.org/public/collection/v1/objects/";
 
   var frame = document.getElementById("frame");
@@ -16,6 +16,7 @@
   var shelfEl = document.getElementById("shelf");
   var picksEl = document.getElementById("picks");
   var helpEl = document.getElementById("help");
+  var veilEl = document.getElementById("veil");
 
   var ids = [];
   var seen = {};
@@ -34,6 +35,7 @@
   var panY = 0;
   var soft = false;
   var savedBrightness = null;
+  var brightnessLevel = 0.4;
   var usingHardware = false;
   var awake = false;
   var favorites = [];
@@ -41,6 +43,7 @@
   var shelf = false;
   var held = false;
   var help = false;
+  var tuning = false;
   var current = null;
   var timer = null;
   var modeTimer = null;
@@ -53,6 +56,12 @@
     quiet = localStorage.getItem("passepartout.label") === "off";
     fill = localStorage.getItem("passepartout.fill") === "on";
     favorites = JSON.parse(localStorage.getItem("passepartout.favorites") || "[]") || [];
+    var storedLevel = parseFloat(localStorage.getItem("passepartout.brightness") || "");
+    if (storedLevel >= 0.05 && storedLevel <= 1) {
+      brightnessLevel = Math.round(storedLevel * 20) / 20;
+      if (brightnessLevel < 0.05) brightnessLevel = 0.05;
+      if (brightnessLevel > 1) brightnessLevel = 1;
+    }
   } catch (err) {}
   if (!favorites || !favorites.length) favorites = [];
 
@@ -66,6 +75,7 @@
   function getJSON(url, ok, fail) {
     var xhr = new XMLHttpRequest();
     xhr.open("GET", url);
+    xhr.timeout = 20000;
     xhr.onload = function () {
       if (xhr.status < 200 || xhr.status >= 300) {
         if (fail) fail();
@@ -78,6 +88,9 @@
       }
     };
     xhr.onerror = function () {
+      if (fail) fail();
+    };
+    xhr.ontimeout = function () {
       if (fail) fail();
     };
     xhr.send();
@@ -577,8 +590,18 @@
     if (!ids.length) return;
     if (delta) {
       skips = 0;
-      index = (index + delta) % ids.length;
-      if (index < 0) index += ids.length;
+      if (delta > 0 && index + 1 >= ids.length && ids.length > 1) {
+        var leaving = ids[index];
+        shuffle(ids);
+        if (ids[0] === leaving) {
+          ids[0] = ids[1];
+          ids[1] = leaving;
+        }
+        index = 0;
+      } else {
+        index = (index + delta) % ids.length;
+        if (index < 0) index += ids.length;
+      }
     }
     id = ids[index];
     token = ++seq;
@@ -592,8 +615,32 @@
       settle(obj, token);
     }, function () {
       if (token !== seq) return;
-      setStatus("Could not reach The Met.");
+      missMet(token);
     });
+  }
+
+  function missMet(token) {
+    skips += 1;
+    clearTimeout(timer);
+    if (skips >= 5) {
+      setStatus("Could not reach The Met.");
+      clearTimeout(retryTimer);
+      retryTimer = setTimeout(function () {
+        if (token !== seq) return;
+        skips = 0;
+        advance(0);
+      }, 15000);
+      return;
+    }
+    if (!ready) setStatus("Could not reach The Met.");
+    clearTimeout(retryTimer);
+    retryTimer = setTimeout(function () {
+      if (token !== seq) return;
+      if (held || shelf || help) return;
+      if (!ids.length) return;
+      index = (index + 1) % ids.length;
+      advance(0);
+    }, 1200);
   }
 
   function prefetch(i) {
@@ -662,57 +709,92 @@
     arm();
   }
 
-  function loadRest(total, skipOffset) {
-    var offset = 0;
+  function prints(begin, end) {
+    return "departmentId=9&hasImages=true&isPublicDomain=true&dateBegin=" + begin + "&dateEnd=" + end;
+  }
+
+  var SOURCES = [
+    "departmentId=11&hasImages=true&isPublicDomain=true",
+    prints(1, 1399),
+    prints(1400, 1499),
+    prints(1500, 1549),
+    prints(1550, 1599),
+    prints(1600, 1649),
+    prints(1650, 1699),
+    prints(1700, 1749),
+    prints(1750, 1799),
+    prints(1800, 1824),
+    prints(1825, 1849),
+    prints(1850, 1869),
+    prints(1870, 1879),
+    prints(1880, 1884),
+    prints(1885, 1889),
+    prints(1890, 1899),
+    prints(1900, 1909),
+    prints(1910, 1919),
+    prints(1920, 1929),
+    prints(1930, 1939),
+    prints(1940, 1949),
+    prints(1950, 1969),
+    prints(1970, 1999),
+    prints(2000, 2026)
+  ];
+
+  function sourceUrl(query, offset) {
+    return API + query + "&offset=" + offset + "&limit=" + PAGE;
+  }
+
+  function loadSourceRest(query, total, done) {
+    var offset = PAGE;
+    var cap = total;
+    if (cap > 10000) cap = 10000;
     function step() {
-      if (offset >= total || offset >= 10000) return;
-      if (offset === skipOffset) {
-        offset += PAGE;
-        step();
+      if (offset >= cap) {
+        done();
         return;
       }
-      getJSON(SEARCH + "&offset=" + offset + "&limit=" + PAGE, function (data) {
+      getJSON(sourceUrl(query, offset), function (data) {
         insertAfter((data && data.objectIDs) || []);
         offset += PAGE;
-        step();
+        setTimeout(step, 400);
       }, function () {
         offset += PAGE;
-        step();
+        setTimeout(step, 1500);
       });
     }
     step();
   }
 
-  function failCatalog() {
-    if (ids.length) return;
-    setStatus("Could not reach The Met.");
-    clearTimeout(retryTimer);
-    retryTimer = setTimeout(loadCatalog, 15000);
-  }
-
-  function takePage(data, from) {
-    var list = (data && data.objectIDs) || [];
-    var total = (data && data.total) || 0;
-    if (!list.length) {
-      if (from !== 0) {
-        getJSON(SEARCH + "&offset=0&limit=" + PAGE, function (retry) {
-          takePage(retry, 0);
-        }, failCatalog);
-      } else {
-        failCatalog();
+  function openSource(order, i) {
+    var query;
+    if (i >= order.length) {
+      if (!ids.length) {
+        setStatus("Could not reach The Met.");
+        clearTimeout(retryTimer);
+        retryTimer = setTimeout(loadCatalog, 15000);
       }
       return;
     }
-    insertAfter(list);
-    if (!ready && seq === 0) advance(0);
-    loadRest(total, from);
+    query = order[i];
+    getJSON(sourceUrl(query, 0), function (data) {
+      var list = (data && data.objectIDs) || [];
+      var total = (data && data.total) || 0;
+      if (list.length) {
+        insertAfter(list);
+        if (!ready && seq === 0) advance(0);
+      }
+      loadSourceRest(query, total, function () {
+        openSource(order, i + 1);
+      });
+    }, function () {
+      openSource(order, i + 1);
+    });
   }
 
   function loadCatalog() {
-    var offset = PAGE * Math.floor(random() * 5);
-    getJSON(SEARCH + "&offset=" + offset + "&limit=" + PAGE, function (data) {
-      takePage(data, offset);
-    }, failCatalog);
+    var order = SOURCES.slice();
+    shuffle(order);
+    openSource(order, 0);
   }
 
   var lastNav = 0;
@@ -727,6 +809,31 @@
   document.addEventListener("keydown", function (event) {
     var key = event.keyCode || event.which;
     var now = Date.now();
+    if (tuning) {
+      if (key === 38 || key === 427 || key === 39) {
+        if (now - lastNav > 120) {
+          lastNav = now;
+          adjustBrightness(0.05);
+        }
+      } else if (key === 40 || key === 428 || key === 37) {
+        if (now - lastNav > 120) {
+          lastNav = now;
+          adjustBrightness(-0.05);
+        }
+      } else if (key === 13 || key === 457) {
+        if (now - lastNav > 120) {
+          lastNav = now;
+          resetBrightness();
+        }
+      } else if (key === 406 || key === 10009 || key === 72) {
+        if (now - lastNav > 120) {
+          lastNav = now;
+          closeBrightness();
+        }
+      }
+      event.preventDefault();
+      return;
+    }
     if (help) {
       if (key === 38 || key === 406 || key === 72 || key === 13 || key === 457 || key === 10009) {
         if (now - lastNav > 350) {
@@ -754,7 +861,13 @@
         return;
       }
     }
-    if (key === 38 || key === 406 || key === 72) {
+    if (key === 406) {
+      if (now - lastNav > 350) {
+        lastNav = now;
+        openBrightness();
+      }
+      event.preventDefault();
+    } else if (key === 38 || key === 72) {
       if (now - lastNav > 350) {
         lastNav = now;
         toggleHelp();
@@ -881,26 +994,102 @@
     awake = false;
   }
 
+  function brightnessLabel() {
+    if (Math.abs(brightnessLevel - 0.4) < 0.001) return "Default";
+    if (brightnessLevel >= 1) return "TV brightness";
+    if (brightnessLevel <= 0.05) return "Dimmest";
+    return Math.round(brightnessLevel * 100) + "%";
+  }
+
+  function storeBrightness() {
+    try {
+      localStorage.setItem("passepartout.brightness", String(brightnessLevel));
+    } catch (err) {}
+  }
+
+  function showBrightness() {
+    var text = brightnessLabel();
+    setStatus(text);
+    clearTimeout(modeTimer);
+    if (tuning) return;
+    modeTimer = setTimeout(function () {
+      if (!paused && statusEl.textContent === text) setStatus("");
+    }, 1600);
+  }
+
+  function openBrightness() {
+    tuning = true;
+    clearTimeout(timer);
+    showBrightness();
+  }
+
+  function closeBrightness() {
+    tuning = false;
+    clearTimeout(modeTimer);
+    if (paused) setStatus("Paused");
+    else if (held) setStatus("Favorite");
+    else setStatus("");
+    arm();
+  }
+
+  function adjustBrightness(delta) {
+    var next = Math.round((brightnessLevel + delta) * 20) / 20;
+    if (next < 0.05) next = 0.05;
+    if (next > 1) next = 1;
+    if (next === brightnessLevel) {
+      showBrightness();
+      return;
+    }
+    brightnessLevel = next;
+    storeBrightness();
+    dimScreen();
+    showBrightness();
+  }
+
+  function resetBrightness() {
+    brightnessLevel = 0.4;
+    storeBrightness();
+    dimScreen();
+    showBrightness();
+  }
+
   function dimScreen() {
-    var power, current, next;
-    if (usingHardware) return;
+    var power, next, alpha, applied;
+    applied = false;
     power = window.tizen && tizen.power;
-    if (power && power.getScreenBrightness && power.setScreenBrightness) {
+    if (power && power.setScreenBrightness) {
       try {
-        if (savedBrightness === null) savedBrightness = power.getScreenBrightness();
-        current = savedBrightness;
-        if (typeof current === "number" && current > 0) {
-          next = current * 0.4;
+        if (savedBrightness === null && power.getScreenBrightness) savedBrightness = power.getScreenBrightness();
+        if (typeof savedBrightness === "number" && savedBrightness > 0) {
+          next = savedBrightness * brightnessLevel;
           if (next < 0.05) next = 0.05;
+          if (next > savedBrightness) next = savedBrightness;
           power.setScreenBrightness(next);
           usingHardware = true;
-          if (soft) {
-            soft = false;
-            applyBody();
-          }
-          return;
+          applied = true;
         }
-      } catch (err) {}
+      } catch (err) {
+        usingHardware = false;
+      }
+    }
+    if (applied) {
+      if (soft) {
+        soft = false;
+        applyBody();
+      }
+      return;
+    }
+    alpha = (1 - brightnessLevel) * 0.8;
+    if (alpha < 0) alpha = 0;
+    if (alpha > 0.85) alpha = 0.85;
+    alpha = Math.round(alpha * 100) / 100;
+    if (veilEl) veilEl.style.background = "rgba(0,0,0," + alpha + ")";
+    if (alpha <= 0) {
+      if (soft) {
+        soft = false;
+        applyBody();
+      }
+      return;
     }
     if (!soft) {
       soft = true;

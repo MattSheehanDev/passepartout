@@ -26,24 +26,50 @@
   </div>
   <p id="status">The Met</p>
   <div id="help">
-    <p class="kicker">Buttons</p>
-    <div id="helpList">
-      <p><span>Left</span> Previous work</p>
-      <p><span>Up</span> Show or hide these controls</p>
-      <p><span>Right</span> Next work</p>
-      <p><span>Down</span> Save or remove a favorite</p>
-      <p><span>Arrows, filled</span> Move around the picture</p>
-      <p><span>Enter</span> Hide or show the label</p>
-      <p><span>Play and pause</span> Hold this work</p>
-      <p><span>Channel up</span> Fill the screen</p>
-      <p><span>Channel down</span> Show the mat</p>
-      <p><span>Red</span> Switch fill and mat</p>
-      <p><span>Green</span> Save or remove a favorite, same as down</p>
-      <p><span>Yellow</span> Open favorites</p>
-      <p><span>Back</span> Return to the rotation</p>
+    <p class="kicker">Controls</p>
+    <div id="helpBoard">
+      <div class="col">
+        <section>
+          <h2>On the mat</h2>
+          <p class="row"><span class="keys"><i class="key left"></i></span><span class="act">Previous work</span></p>
+          <p class="row"><span class="keys"><i class="key right"></i></span><span class="act">Next work</span></p>
+          <p class="row"><span class="keys"><i class="key down"></i></span><span class="act">Save or remove a favorite</span></p>
+          <p class="row"><span class="keys"><i class="key up"></i></span><span class="act">These controls</span></p>
+          <p class="row"><span class="keys"><i class="key ok"></i></span><span class="act">Hide or show the label</span></p>
+          <p class="row"><span class="keys"><i class="key play"></i></span><span class="act">Hold this work</span></p>
+          <p class="row"><span class="keys"><i class="key rocker up"></i></span><span class="act">Fill the screen</span></p>
+          <p class="row"><span class="keys"><i class="key rocker down"></i></span><span class="act">Show the mat</span></p>
+          <p class="row"><span class="keys"><i class="key dot red"></i></span><span class="act">Switch fill and mat</span></p>
+          <p class="row"><span class="keys"><i class="key dot green"></i></span><span class="act">Save or remove a favorite</span></p>
+          <p class="row"><span class="keys"><i class="key dot yellow"></i></span><span class="act">Open favorites</span></p>
+          <p class="row"><span class="keys"><i class="key dot blue"></i></span><span class="act">Adjust the brightness</span></p>
+        </section>
+      </div>
+      <div class="col side">
+        <section>
+          <h2>Screen filled</h2>
+          <p class="row"><span class="keys"><i class="key left"></i><i class="key right"></i><i class="key up"></i><i class="key down"></i></span><span class="act">Move around the picture</span></p>
+          <p class="row"><span class="keys"><i class="key right"></i></span><span class="act">At the edge, that button’s usual action</span></p>
+          <p class="row"><span class="keys"><i class="key dot green"></i></span><span class="act">Save or remove, without leaving the picture</span></p>
+          <p class="row"><span class="keys"><i class="key rocker down"></i></span><span class="act">Show the mat</span></p>
+        </section>
+        <section>
+          <h2>Favorites</h2>
+          <p class="row"><span class="keys"><i class="key left"></i><i class="key right"></i></span><span class="act">Move through saved works</span></p>
+          <p class="row"><span class="keys"><i class="key ok"></i></span><span class="act">Keep that work on screen</span></p>
+          <p class="row"><span class="keys"><i class="key back"></i></span><span class="act">Return to the rotation</span></p>
+          <p class="aside">With the screen filled, the arrows move the picture instead.</p>
+        </section>
+        <section>
+          <h2>Brightness</h2>
+          <p class="row"><span class="keys"><i class="key dot blue"></i><i class="key up"></i></span><span class="act">Brighter</span></p>
+          <p class="row"><span class="keys"><i class="key dot blue"></i><i class="key down"></i></span><span class="act">Dimmer</span></p>
+          <p class="row"><span class="keys"><i class="key ok"></i></span><span class="act">Back to the default dim</span></p>
+          <p class="row"><span class="keys"><i class="key dot blue"></i><i class="key back"></i></span><span class="act">Close</span></p>
+        </section>
+      </div>
     </div>
-    <p id="helpNote">With the screen filled, the arrows move around the picture. Channel down brings the mat back. In favorites, left and right move through saved works when the mat is showing. Enter keeps that work on screen. Back returns to the rotation.</p>
-    <p id="helpClose">Up, Enter, or Back closes this</p>
+    <p id="helpClose"><i class="key up"></i><i class="key ok"></i><i class="key back"></i> closes this</p>
   </div>
   <div id="veil"></div>
   <script src="$WEBAPIS/webapis/webapis.js"></script>

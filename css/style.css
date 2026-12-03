@@ -222,6 +222,7 @@ body.quiet #label {
 
 #status {
   position: fixed;
+  z-index: 5;
   top: 50%;
   left: 0;
   right: 0;
@@ -238,11 +239,11 @@ body.quiet #label {
   display: none;
   position: fixed;
   z-index: 8;
-  left: 7vw;
-  right: 7vw;
-  top: 7vh;
-  bottom: 7vh;
-  padding: 42px 56px 36px;
+  left: 5vw;
+  right: 5vw;
+  top: 4vh;
+  bottom: 4vh;
+  padding: 36px 48px 28px;
   background: rgba(12, 11, 10, 0.94);
   border: 1px solid rgba(244, 240, 232, 0.35);
 }
@@ -253,40 +254,206 @@ body.quiet #label {
 }
 
 #help .kicker {
-  margin: 0 0 28px;
+  margin: 0 0 22px;
   color: var(--dim);
-  font-size: 18px;
+  font-size: 16px;
   letter-spacing: 0.42em;
   text-transform: uppercase;
 }
 
-#helpList {
+#helpBoard {
   display: flex;
-  flex-wrap: wrap;
+  flex: 1;
+  min-height: 0;
 }
 
-#helpList p {
+#helpBoard .col {
   width: 50%;
-  margin: 0 0 22px;
-  font-size: 28px;
-  line-height: 1.25;
 }
 
-#helpList span {
-  display: block;
-  margin-bottom: 4px;
+#helpBoard .side {
+  border-left: 1px solid rgba(244, 240, 232, 0.16);
+  padding-left: 40px;
+}
+
+#helpBoard h2 {
+  margin: 0 0 14px;
   color: var(--dim);
-  font-size: 16px;
-  letter-spacing: 0.16em;
+  font-size: 15px;
+  font-weight: normal;
+  letter-spacing: 0.28em;
   text-transform: uppercase;
 }
 
-#helpNote {
-  margin: 8px 0 0;
-  color: var(--dim);
+#helpBoard section {
+  margin: 0 0 26px;
+}
+
+#help .row {
+  display: flex;
+  align-items: center;
+  margin: 0 0 10px;
+}
+
+#help .keys {
+  display: flex;
+  flex: 0 0 168px;
+  align-items: center;
+}
+
+#help .act {
   font-size: 22px;
+  line-height: 1.25;
+}
+
+#help .aside {
+  margin: -2px 0 0;
+  color: var(--dim);
+  font-size: 18px;
   line-height: 1.35;
 }
+
+#help .key {
+  display: inline-block;
+  position: relative;
+  width: 34px;
+  height: 34px;
+  margin: 0 8px 0 0;
+  border: 1.5px solid rgba(244, 240, 232, 0.7);
+  border-radius: 50%;
+  vertical-align: middle;
+}
+
+#help .key:before,
+#help .key:after {
+  content: "";
+  position: absolute;
+  background: var(--paper);
+}
+
+#help .key.left:before,
+#help .key.right:before,
+#help .key.up:before,
+#help .key.down:before {
+  width: 14px;
+  height: 2px;
+  left: 9px;
+  top: 15px;
+}
+
+#help .key.left:after,
+#help .key.right:after,
+#help .key.up:after,
+#help .key.down:after {
+  width: 7px;
+  height: 7px;
+  background: transparent;
+  border-top: 2px solid var(--paper);
+  border-right: 2px solid var(--paper);
+}
+
+#help .key.left:after {
+  left: 9px;
+  top: 12px;
+  transform: rotate(-135deg);
+}
+
+#help .key.right:after {
+  right: 9px;
+  top: 12px;
+  transform: rotate(45deg);
+}
+
+#help .key.up:before {
+  width: 2px;
+  height: 14px;
+  left: 15px;
+  top: 10px;
+}
+
+#help .key.up:after {
+  left: 11px;
+  top: 9px;
+  transform: rotate(-45deg);
+}
+
+#help .key.down:before {
+  width: 2px;
+  height: 14px;
+  left: 15px;
+  top: 8px;
+}
+
+#help .key.down:after {
+  left: 11px;
+  bottom: 9px;
+  transform: rotate(135deg);
+}
+
+#help .key.ok:before {
+  width: 6px;
+  height: 6px;
+  left: 13px;
+  top: 13px;
+  border-radius: 50%;
+}
+
+#help .key.play {
+  border-radius: 50%;
+}
+
+#help .key.play:before {
+  width: 0;
+  height: 0;
+  left: 13px;
+  top: 9px;
+  background: transparent;
+  border-style: solid;
+  border-width: 7px 0 7px 11px;
+  border-color: transparent transparent transparent var(--paper);
+}
+
+#help .key.back:before {
+  width: 12px;
+  height: 8px;
+  left: 10px;
+  top: 12px;
+  background: transparent;
+  border: 2px solid var(--paper);
+  border-right: 0;
+  border-radius: 8px 0 0 8px;
+}
+
+#help .key.back:after {
+  width: 6px;
+  height: 6px;
+  left: 8px;
+  top: 10px;
+  background: transparent;
+  border-top: 2px solid var(--paper);
+  border-left: 2px solid var(--paper);
+  transform: rotate(-45deg);
+}
+
+#help .key.rocker {
+  border-radius: 9px;
+}
+
+#help .key.dot {
+  border: 0;
+}
+
+#help .key.dot:before,
+#help .key.dot:after,
+#help .key.ok:after,
+#help .key.play:after {
+  display: none;
+}
+
+#help .key.red { background: #d24b4b; }
+#help .key.green { background: #3eae73; }
+#help .key.yellow { background: #e0c15a; }
+#help .key.blue { background: #4a88d8; }
 
 #helpClose {
   margin: auto 0 0;
@@ -294,6 +461,10 @@ body.quiet #label {
   font-size: 16px;
   letter-spacing: 0.14em;
   text-transform: uppercase;
+}
+
+#helpClose .key {
+  margin-bottom: -8px;
 }
 
 #veil {
